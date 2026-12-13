@@ -3,20 +3,34 @@ import { A2UIRenderer } from "./a2ui/Renderer";
 import { HitlApproval } from "./components/HitlApproval";
 import { useAguiEvents } from "./hooks/useAguiEvents";
 import { apiUrl, getJson } from "./api";
+import { buildOfflineDemoDocument } from "./demoDocument";
 
 export function App() {
-  const { document, demo, demoReason, pipeline, connected } = useAguiEvents();
+  const { document, demo, demoReason, pipeline, connected, setDocument } =
+    useAguiEvents();
 
   async function loadHealth() {
-    await getJson("/api/tools/cluster-health");
+    try {
+      await getJson("/api/tools/cluster-health");
+    } catch {
+      setDocument(buildOfflineDemoDocument());
+    }
   }
 
   async function loadFailing() {
-    await getJson("/api/tools/failing-pods?namespace=payments-prod");
+    try {
+      await getJson("/api/tools/failing-pods?namespace=payments-prod");
+    } catch {
+      setDocument(buildOfflineDemoDocument());
+    }
   }
 
   async function clearCanvas() {
-    await fetch(apiUrl("/api/canvas/clear"), { method: "POST" });
+    try {
+      await fetch(apiUrl("/api/canvas/clear"), { method: "POST" });
+    } catch {
+      setDocument(null);
+    }
   }
 
   return (
@@ -75,7 +89,7 @@ Keep answers concise and operational.`}
             </div>
           ) : null}
 
-          <A2UIRenderer document={document} />
+          <A2UIRenderer document={document} onDocumentChange={setDocument} />
         </section>
       </div>
     </div>

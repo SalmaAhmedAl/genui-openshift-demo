@@ -13,7 +13,6 @@
   "dependencies": {
     "@copilotkit/react-core": "^1.92.1",
     "@copilotkit/react-ui": "^1.92.1",
-    "@genui/shared": "0.1.0",
     "react": "^19.1.1",
     "react-dom": "^19.1.1"
   },

@@ -12,7 +12,7 @@ import type {
   A2UILayout,
   A2UICard,
   A2UIText,
-} from "@genui/shared";
+} from "../shared/a2ui";
 import { apiUrl } from "../api";
 
 function MetricView({ node }: { node: A2UIMetric }) {
@@ -244,16 +244,61 @@ function NodeView({
   }
 }
 
-export function A2UIRenderer({ document }: { document: A2UIDocument | null }) {
+function patchApprovalStatus(
+  node: A2UINode,
+  actionId: string,
+  decision: "approved" | "rejected",
+): A2UINode {
+  if (node.type === "ApprovalGate" && node.actionId === actionId) {
+    return { ...node, status: decision };
+  }
+  if (node.type === "Layout" || node.type === "Card") {
+    return {
+      ...node,
+      children: (node.children ?? []).map((c) =>
+        patchApprovalStatus(c, actionId, decision),
+      ),
+    };
+  }
+  if (node.type === "Tabs") {
+    return {
+      ...node,
+      tabs: node.tabs.map((t) => ({
+        ...t,
+        children: t.children.map((c) => patchApprovalStatus(c, actionId, decision)),
+      })),
+    };
+  }
+  return node;
+}
+
+export function A2UIRenderer({
+  document,
+  onDocumentChange,
+}: {
+  document: A2UIDocument | null;
+  onDocumentChange?: (doc: A2UIDocument) => void;
+}) {
   const onDecision = useMemo(
     () => async (actionId: string, decision: "approved" | "rejected") => {
-      await fetch(apiUrl("/api/approvals"), {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ actionId, decision }),
-      });
+      if (document && onDocumentChange) {
+        onDocumentChange({
+          ...document,
+          updatedAt: new Date().toISOString(),
+          root: patchApprovalStatus(document.root, actionId, decision),
+        });
+      }
+      try {
+        await fetch(apiUrl("/api/approvals"), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ actionId, decision }),
+        });
+      } catch {
+        // offline preview — local patch above is enough
+      }
     },
-    [],
+    [document, onDocumentChange],
   );
 
   if (!document) {
