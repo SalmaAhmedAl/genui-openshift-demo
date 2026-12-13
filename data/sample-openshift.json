@@ -1,0 +1,216 @@
+{
+  "cluster": {
+    "name": "demo-ocp-east",
+    "version": "4.16.18",
+    "apiServer": "https://api.demo-ocp-east.example.com:6443",
+    "status": "degraded",
+    "nodes": {
+      "ready": 11,
+      "notReady": 1,
+      "total": 12
+    },
+    "operators": {
+      "available": 28,
+      "degraded": 2,
+      "progressing": 1
+    }
+  },
+  "namespaces": [
+    {
+      "name": "payments-prod",
+      "status": "Active",
+      "pods": [
+        {
+          "name": "ledger-api-7f9c8d6b4-xk2p1",
+          "ready": "2/2",
+          "status": "Running",
+          "restarts": 0,
+          "age": "14d",
+          "node": "worker-03"
+        },
+        {
+          "name": "ledger-api-7f9c8d6b4-m9q4c",
+          "ready": "2/2",
+          "status": "Running",
+          "restarts": 1,
+          "age": "14d",
+          "node": "worker-07"
+        },
+        {
+          "name": "settlement-worker-5c8d9f7a2-h3n1w",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": 48,
+          "age": "3d",
+          "node": "worker-03",
+          "reason": "OOMKilled",
+          "message": "Last exit: OOMKilled (limit 512Mi)"
+        },
+        {
+          "name": "settlement-worker-5c8d9f7a2-p8v2k",
+          "ready": "0/1",
+          "status": "CrashLoopBackOff",
+          "restarts": 47,
+          "age": "3d",
+          "node": "worker-11",
+          "reason": "OOMKilled",
+          "message": "Last exit: OOMKilled (limit 512Mi)"
+        },
+        {
+          "name": "webhook-ingress-6b4d8c9a1-t2r9s",
+          "ready": "1/1",
+          "status": "Running",
+          "restarts": 0,
+          "age": "21d",
+          "node": "worker-01"
+        },
+        {
+          "name": "fraud-score-8a1c2e4f6-q7w3e",
+          "ready": "0/1",
+          "status": "ImagePullBackOff",
+          "restarts": 0,
+          "age": "2h",
+          "node": "worker-05",
+          "reason": "ErrImagePull",
+          "message": "registry.example.com/fraud-score:2.4.1 not found"
+        }
+      ],
+      "deployments": [
+        {
+          "name": "ledger-api",
+          "ready": "2/2",
+          "upToDate": 2,
+          "available": 2
+        },
+        {
+          "name": "settlement-worker",
+          "ready": "0/2",
+          "upToDate": 2,
+          "available": 0
+        },
+        {
+          "name": "webhook-ingress",
+          "ready": "1/1",
+          "upToDate": 1,
+          "available": 1
+        },
+        {
+          "name": "fraud-score",
+          "ready": "0/1",
+          "upToDate": 1,
+          "available": 0
+        }
+      ],
+      "alerts": [
+        {
+          "severity": "critical",
+          "name": "SettlementWorkerDown",
+          "summary": "settlement-worker has 0 available replicas in payments-prod",
+          "since": "2h14m"
+        },
+        {
+          "severity": "warning",
+          "name": "PodOOMKilled",
+          "summary": "settlement-worker pods repeatedly OOMKilled (512Mi limit)",
+          "since": "2h10m"
+        },
+        {
+          "severity": "warning",
+          "name": "ImagePullErrors",
+          "summary": "fraud-score cannot pull image tag 2.4.1",
+          "since": "1h58m"
+        }
+      ]
+    },
+    {
+      "name": "platform-observability",
+      "status": "Active",
+      "pods": [
+        {
+          "name": "prometheus-k8s-0",
+          "ready": "2/2",
+          "status": "Running",
+          "restarts": 0,
+          "age": "40d",
+          "node": "infra-01"
+        },
+        {
+          "name": "alertmanager-main-0",
+          "ready": "2/2",
+          "status": "Running",
+          "restarts": 0,
+          "age": "40d",
+          "node": "infra-02"
+        },
+        {
+          "name": "grafana-7d9f8c6b5-n4k2m",
+          "ready": "1/1",
+          "status": "Running",
+          "restarts": 2,
+          "age": "12d",
+          "node": "infra-01"
+        }
+      ],
+      "deployments": [
+        {
+          "name": "grafana",
+          "ready": "1/1",
+          "upToDate": 1,
+          "available": 1
+        }
+      ],
+      "alerts": []
+    },
+    {
+      "name": "checkout-staging",
+      "status": "Active",
+      "pods": [
+        {
+          "name": "checkout-api-4f6a8b9c1-r5t7u",
+          "ready": "1/1",
+          "status": "Running",
+          "restarts": 0,
+          "age": "5d",
+          "node": "worker-02"
+        },
+        {
+          "name": "checkout-api-4f6a8b9c1-w8y1z",
+          "ready": "1/1",
+          "status": "Running",
+          "restarts": 0,
+          "age": "5d",
+          "node": "worker-09"
+        }
+      ],
+      "deployments": [
+        {
+          "name": "checkout-api",
+          "ready": "2/2",
+          "upToDate": 2,
+          "available": 2
+        }
+      ],
+      "alerts": []
+    }
+  ],
+  "metrics": {
+    "cpuUsagePercent": 67,
+    "memoryUsagePercent": 74,
+    "podRestartsLast1h": 12,
+    "failingPods": 3,
+    "criticalAlerts": 1,
+    "warningAlerts": 2
+  },
+  "statusSeries": [
+    { "label": "Running", "value": 9 },
+    { "label": "CrashLoop", "value": 2 },
+    { "label": "ImagePull", "value": 1 },
+    { "label": "Pending", "value": 0 }
+  ],
+  "restartSeries": [
+    { "label": "settlement", "value": 95 },
+    { "label": "fraud-score", "value": 0 },
+    { "label": "ledger-api", "value": 1 },
+    { "label": "webhook", "value": 0 }
+  ]
+}
